@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="focus">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pomodoro Focus Timer — One tomato at a time</title>
+<meta name="description" content="A beautiful mobile-first Pomodoro timer: focus sessions tied to your tasks, a daily goal, weekly focus chart, gentle chimes and a distraction parking lot. Saved in your browser.">
+<meta name="theme-color" content="#f6f0e4">
+<meta property="og:title" content="Pomodoro Focus Timer — One tomato at a time">
+<meta property="og:description" content="25 minutes of focus, 5 minutes of rest. Tasks, daily goal and weekly chart included.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://siddhesh3586.github.io/pomodoro-timer/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='38' r='22' fill='%23d94f30'/%3E%3Cpath d='M32 16c-2-6 2-10 8-11-1 6-4 9-8 11zm0 0c2-6-2-10-8-11 1 6 4 9 8 11z' fill='%235c7a4a'/%3E%3Ccircle cx='25' cy='31' r='5' fill='%23ffffff' opacity='.35'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Pomodoro Focus Timer home">
+    <span class="brand-mark" aria-hidden="true">🍅</span>
+    <span>Focus<em>Timer</em></span>
+  </a>
+  <div class="top-actions">
+    <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound" title="Sound on/off">🔔</button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme" title="Theme">🌙</button>
+    <button class="icon-btn" id="settingsBtn" type="button" aria-label="Open settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero reveal">
+    <p class="eyebrow">The Pomodoro technique · est. 1980s, still works</p>
+    <h1>One tomato<br>at a <span class="hl">time.</span></h1>
+    <p class="sub">Pick a task, start the timer, and work until it rings. Then actually rest. That is the whole system — this page just makes it pleasant to keep.</p>
+  </section>
+
+  <section class="timer-card reveal" aria-label="Timer">
+    <div class="mode-tabs" role="tablist" aria-label="Timer mode">
+      <button role="tab" data-mode="focus" aria-selected="true" class="mode-tab active" type="button">🍅 Focus</button>
+      <button role="tab" data-mode="short" aria-selected="false" class="mode-tab" type="button">☕ Short break</button>
+      <button role="tab" data-mode="long" aria-selected="false" class="mode-tab" type="button">🌿 Long break</button>
+    </div>
+
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 320 320" aria-hidden="true">
+        <circle class="ring-track" cx="160" cy="160" r="142"></circle>
+        <circle class="ring-prog" id="ringProg" cx="160" cy="160" r="142"></circle>
+        <circle class="ring-dot" id="ringDot" cx="160" cy="18" r="7"></circle>
+      </svg>
+      <div class="ring-center">
+        <p class="mode-label" id="modeLabel">Ready to focus</p>
+        <p class="clock" id="clock" aria-live="off">25:00</p>
+        <p class="active-task" id="activeTaskLabel">No task selected — pick one below, or just start.</p>
+        <div class="cycle" id="cycleDots" aria-label="Sessions in this cycle"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctl ghost" id="resetBtn" type="button" title="Reset (R)">↺<span>Reset</span></button>
+      <button class="ctl main" id="startBtn" type="button" title="Start or pause (Space)">▶ Start focus</button>
+      <button class="ctl ghost" id="skipBtn" type="button" title="Skip to next (S)">⏭<span>Skip</span></button>
+    </div>
+    <div class="controls small">
+      <button class="chip-btn" id="plusBtn" type="button">+1 minute</button>
+      <button class="chip-btn" id="minusBtn" type="button">−1 minute</button>
+      <button class="chip-btn" id="notifyBtn" type="button">Enable notifications</button>
+    </div>
+    <p class="keys">Keyboard: <kbd>Space</kbd> start/pause · <kbd>R</kbd> reset · <kbd>S</kbd> skip · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> modes</p>
+
+    <div class="breathe" id="breatheBox" hidden>
+      <div class="breathe-circle" aria-hidden="true"></div>
+      <p><strong>Break ritual:</strong> stand up, water, window. Breathe with the circle — in as it grows, out as it shrinks.</p>
+    </div>
+  </section>
+
+  <section class="stats reveal" aria-label="Today">
+    <div class="stat"><b><span data-stat="sessions">0</span></b><span>focus sessions today</span></div>
+    <div class="stat"><b><span data-stat="minutes">0</span><small>m</small></b><span>focused today</span></div>
+    <div class="stat"><b><span data-stat="total">0</span></b><span>tomatoes all-time</span></div>
+    <div class="stat"><b><span data-stat="streak">0</span><small>d</small></b><span>day streak</span></div>
+  </section>
+
+  <section class="panel reveal" aria-label="Daily goal">
+    <div class="panel-head">
+      <h2>Today’s goal</h2>
+      <label class="goal-edit">Goal
+        <input id="goalInput" type="number" min="1" max="24" value="8" aria-label="Daily pomodoro goal"> 🍅
+      </label>
+    </div>
+    <div class="goal-bar" role="progressbar" aria-label="Daily goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalBarWrap">
+      <div class="goal-fill" id="goalFill"></div>
+    </div>
+    <p class="muted" id="goalText">0 of 8 tomatoes. The first one is the hardest.</p>
+  </section>
+
+  <div class="cols">
+    <section class="panel reveal" aria-label="Tasks">
+      <div class="panel-head"><h2>Tasks</h2><span class="muted" id="taskCount"></span></div>
+      <form id="taskForm" class="task-form">
+        <input id="taskTitle" type="text" maxlength="80" placeholder="What are you working on?" aria-label="Task title" autocomplete="off">
+        <label class="est">Est.
+          <input id="taskEst" type="number" min="1" max="12" value="2" aria-label="Estimated pomodoros"> 🍅
+        </label>
+        <button class="add-btn" type="submit">Add</button>
+      </form>
+      <ul id="taskList" class="task-list"></ul>
+      <div id="taskEmpty" class="empty">
+        <div class="empty-art" aria-hidden="true">📝</div>
+        <p><strong>No tasks yet.</strong><br>Add the thing you keep avoiding. Two tomatoes is a fine start.</p>
+      </div>
+    </section>
+
+    <section class="panel reveal" aria-label="Distraction parking lot">
+      <div class="panel-head"><h2>Distraction parking lot</h2><button class="link-btn" id="clearDistractions" type="button">Clear</button></div>
+      <p class="muted">A thought pops up mid-focus? Park it here instead of chasing it. Review on your break.</p>
+      <form id="distractionForm" class="task-form">
+        <input id="distractionInput" type="text" maxlength="120" placeholder="Park it and keep going…" aria-label="Distraction note" autocomplete="off">
+        <button class="add-btn" type="submit">Park</button>
+      </form>
+      <ul id="distractionList" class="distraction-list"></ul>
+      <p class="muted" id="distractionEmpty">Empty. A quiet mind — or a very good liar. 😉</p>
+    </section>
+  </div>
+
+  <section class="panel reveal" aria-label="This week">
+    <div class="panel-head"><h2>Last 7 days</h2><span class="muted" id="weekTotal"></span></div>
+    <div class="week" id="weekChart"></div>
+    <h3 class="log-h">Recent sessions</h3>
+    <ul id="sessionLog" class="session-log"></ul>
+    <p class="muted" id="logEmpty">Finished focus sessions will land here with the task they belonged to.</p>
+  </section>
+
+  <section class="panel reveal presets" aria-label="Presets">
+    <h2>Rhythm presets</h2>
+    <p class="muted">Different work, different tomato. Switching a preset resets the current timer.</p>
+    <div class="preset-grid">
+      <button class="preset" data-preset="classic" type="button"><strong>Classic</strong><span>25 focus · 5 short · 15 long</span></button>
+      <button class="preset" data-preset="deep" type="button"><strong>Deep work</strong><span>50 focus · 10 short · 20 long</span></button>
+      <button class="preset" data-preset="sprint" type="button"><strong>Sprint</strong><span>15 focus · 3 short · 10 long</span></button>
+      <button class="preset" data-preset="study" type="button"><strong>Study</strong><span>45 focus · 10 short · 25 long</span></button>
+    </div>
+  </section>
+
+  <footer>
+    <p>Everything — tasks, history, settings — lives only in this browser (localStorage). No account, no tracking, just tomatoes.</p>
+    <p><button class="link-btn" id="resetDataBtn" type="button">Reset all my data</button></p>
+  </footer>
+</main>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<section class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <button class="sheet-close" id="settingsClose" type="button" aria-label="Close settings">×</button>
+  <h2 id="settingsTitle" class="sheet-h">Settings</h2>
+  <div class="setting-row"><label for="setFocus">Focus minutes</label><input id="setFocus" type="number" min="1" max="180"></div>
+  <div class="setting-row"><label for="setShort">Short break minutes</label><input id="setShort" type="number" min="1" max="60"></div>
+  <div class="setting-row"><label for="setLong">Long break minutes</label><input id="setLong" type="number" min="1" max="90"></div>
+  <div class="setting-row"><label for="setCycle">Long break every</label><input id="setCycle" type="number" min="2" max="8"></div>
+  <label class="check"><input type="checkbox" id="setAutoBreak"> Auto-start breaks</label>
+  <label class="check"><input type="checkbox" id="setAutoFocus"> Auto-start next focus</label>
+  <label class="check"><input type="checkbox" id="setSound"> Chime when a session ends</label>
+  <label class="check"><input type="checkbox" id="setTick"> Soft tick in the last 5 seconds</label>
+  <button class="ctl main full" id="settingsSave" type="button">Save settings</button>
+  <p class="muted">Changing durations resets the current timer.</p>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="script.js"></script>
+</body>
+</html>
